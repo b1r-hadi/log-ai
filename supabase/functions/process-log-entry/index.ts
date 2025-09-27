@@ -30,7 +30,7 @@ serve(async (req) => {
     // Get OpenAI API key
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
     if (!openAIApiKey) {
-      throw new Error('OpenAI API key not configured');
+      throw new Error('API key of model not configured');
     }
 
     // Call OpenAI API to enhance the text
