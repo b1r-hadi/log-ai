@@ -1,0 +1,4 @@
+project_id = "calprliewhaxtjeyonjv"
+
+[functions.process-log-entry]
+verify_jwt = true
