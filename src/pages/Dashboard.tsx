@@ -26,7 +26,7 @@ const DashboardPage = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Set up auth state listener
+    // Auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         if (session?.user) {
@@ -37,7 +37,7 @@ const DashboardPage = () => {
       }
     );
 
-    // Check for existing session
+    // Initial session check
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         setUser(session.user);
@@ -69,7 +69,7 @@ const DashboardPage = () => {
       console.error("Error fetching entries:", error);
     } else {
       setEntries(data || []);
-      
+
       // Filter today's entries
       const today = new Date().toDateString();
       const todaysEntries = (data || []).filter((entry) => {
@@ -206,6 +206,7 @@ const DashboardPage = () => {
               <CardContent className="max-h-96 overflow-y-auto">
                 {formatFullDocument() ? (
                   <div className="prose prose-sm max-w-none">
+                    {/* ✅ Preserve line breaks here */}
                     <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">
                       {formatFullDocument()}
                     </p>

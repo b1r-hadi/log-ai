@@ -1,6 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Edit, Sparkles } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
 
 interface LogEntryProps {
   entry: {
@@ -13,17 +16,52 @@ interface LogEntryProps {
 }
 
 const LogEntry = ({ entry }: LogEntryProps) => {
-  const formatTime = (timestamp: string) => {
+  const formatDateTime = (timestamp: string) => {
     const date = new Date(timestamp);
-    return date.toLocaleTimeString("en-US", {
+
+    const formattedDate = date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
+    const formattedTime = date.toLocaleTimeString("en-US", {
       hour: "2-digit",
       minute: "2-digit",
     });
+
+    return `${formattedDate} • ${formattedTime}`;
   };
 
   const parseTags = (tags: string | null) => {
     if (!tags) return [];
-    return tags.split(",").map(tag => tag.trim()).filter(Boolean);
+    return tags.split(",").map((tag) => tag.trim()).filter(Boolean);
+  };
+
+  // ✅ Custom Markdown renderers
+  const markdownComponents = {
+    h1: ({ children }: { children: React.ReactNode }) => (
+      <h1 className="text-xl font-bold mt-4 mb-2">{children}</h1>
+    ),
+    h2: ({ children }: { children: React.ReactNode }) => (
+      <h2 className="text-lg font-bold mt-3 mb-1">{children}</h2>
+    ),
+    h3: ({ children }: { children: React.ReactNode }) => (
+      <h3 className="text-md font-bold mt-2 mb-1">{children}</h3>
+    ),
+    a: ({ href, children }: { href?: string; children: React.ReactNode }) => (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-blue-600 underline hover:text-blue-800"
+      >
+        {children}
+      </a>
+    ),
+    li: ({ children }: { children: React.ReactNode }) => (
+      <li className="mb-1">{children}</li>
+    ),
   };
 
   return (
@@ -37,12 +75,19 @@ const LogEntry = ({ entry }: LogEntryProps) => {
             <div className="flex items-center gap-2 mb-2">
               <Clock className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
-                {formatTime(entry.created_at)}
+                {formatDateTime(entry.created_at)}
               </span>
             </div>
-            <p className="text-sm text-foreground font-medium leading-relaxed">
-              {entry.raw_line}
-            </p>
+
+            {/* ✅ Markdown with custom components */}
+            <div className="prose prose-sm max-w-none text-foreground">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm, remarkBreaks]}
+                components={markdownComponents}
+              >
+                {entry.raw_line}
+              </ReactMarkdown>
+            </div>
           </div>
         </div>
 
@@ -56,10 +101,17 @@ const LogEntry = ({ entry }: LogEntryProps) => {
                 AI Enhanced
               </span>
             </div>
-            <p className="text-sm text-foreground leading-relaxed mb-4">
-              {entry.refined_document}
-            </p>
-            
+
+            {/* ✅ Markdown with custom components */}
+            <div className="prose prose-sm max-w-none text-foreground mb-4">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm, remarkBreaks]}
+                components={markdownComponents}
+              >
+                {entry.refined_document}
+              </ReactMarkdown>
+            </div>
+
             {entry.tags && (
               <div className="flex flex-wrap gap-2">
                 {parseTags(entry.tags).map((tag, index) => (
