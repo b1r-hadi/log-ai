@@ -16,5 +16,13 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <link href="/style-chat.css" rel="stylesheet" />
+<script type="module">
+	import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+	createChat({
+		webhookUrl: 'https://bot.csautomaition.com/webhook/5dc81ae5-0e85-4c8c-a123-445ce9a87824/chat'
+	});
+</script>
   </body>
 </html>
